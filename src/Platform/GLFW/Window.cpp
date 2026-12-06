@@ -29,3 +29,11 @@ GLFWwindow* Window::nativeHandle() const noexcept
 {
     return window;
 }
+
+std::pair<int, int> Window::framebufferSize() const
+{
+    int width{};
+    int height{};
+    glfwGetFramebufferSize(window, &width, &height);
+    return {width, height};
+}

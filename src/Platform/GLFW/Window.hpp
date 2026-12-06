@@ -2,6 +2,7 @@
 
 #include <GLFW/glfw3.h>
 #include <string>
+#include <utility>
 
 namespace sya
 {
@@ -17,6 +18,7 @@ public:
 
     bool shouldClose() const noexcept;
     GLFWwindow* nativeHandle() const noexcept;
+    std::pair<int, int> framebufferSize() const;
 
 private:
     GLFWwindow* window{nullptr};

@@ -16,6 +16,7 @@ public:
     VulkanDevice& operator=(const VulkanDevice&) = delete;
 
     VkDevice nativeHandle() const noexcept;
+    VkQueue getQueue() const noexcept;
 
 private:
     VkDevice device{VK_NULL_HANDLE};

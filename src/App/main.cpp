@@ -11,6 +11,7 @@
 #include <span>
 #include <vector>
 #include <VulkanDevice.hpp>
+#include <VulkanSwapchain.hpp>
 
 using namespace sya;
 
@@ -54,6 +55,7 @@ int main()
             LOGI("Selected FIFO present mode", static_cast<int>(swapchainSettings.presentMode));
 
             VulkanDevice device{selection.device, selection.queueFamilyIndex};
+            VulkanSwapchain swapchain{device.nativeHandle(), surface.nativeHandle(), swapchainSettings, window};
 
             while (!window.shouldClose())
             {
