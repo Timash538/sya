@@ -1,5 +1,7 @@
 add_library(sya_vulkan STATIC
     PhysicalDeviceSelection.cpp
+    SurfaceQueries.cpp
+    SwapchainSettings.cpp
     VulkanInstance.cpp
     VulkanSurface.cpp 
     VulkanDevice.cpp)

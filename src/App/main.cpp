@@ -4,6 +4,8 @@
 #include <PhysicalDeviceSelection.hpp>
 #include <VulkanInstance.hpp>
 #include <VulkanSurface.hpp>
+#include <SurfaceQueries.hpp>
+#include <SwapchainSettings.hpp>
 #include <Window.hpp>
 #include <cstdint>
 #include <span>
@@ -42,6 +44,14 @@ int main()
             VulkanSurface surface{vulkan.nativeHandle(), window.nativeHandle()};
 
             const auto selection = selectPhysicalDevice(vulkan.nativeHandle(), surface.nativeHandle());
+
+            const auto swapchainSettings = chooseSwapchainSettings(selection.device, surface.nativeHandle());
+            LOGI("Surface minimum image count", swapchainSettings.capabilities.minImageCount);
+            LOGI("Surface maximum image count", swapchainSettings.capabilities.maxImageCount);
+            LOGI("Surface current extent", swapchainSettings.capabilities.currentExtent.width, "x",
+                 swapchainSettings.capabilities.currentExtent.height);
+            LOGI("Selected BGRA sRGB surface format", static_cast<int>(swapchainSettings.surfaceFormat.format));
+            LOGI("Selected FIFO present mode", static_cast<int>(swapchainSettings.presentMode));
 
             VulkanDevice device{selection.device, selection.queueFamilyIndex};
 
