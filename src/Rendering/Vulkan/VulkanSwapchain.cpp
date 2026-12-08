@@ -1,8 +1,10 @@
 #include <VulkanSwapchain.hpp>
 
 #include <algorithm>
+#include <cstdint>
 #include <limits>
 #include <stdexcept>
+#include <iterator>
 
 using namespace sya;
 
@@ -63,6 +65,21 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
     createInfo.clipped = VK_TRUE;
     createInfo.oldSwapchain = VK_NULL_HANDLE;
 
+   constexpr VkCompositeAlphaFlagBitsKHR candidates[] = {VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+                                                          VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,
+                                                          VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR,
+                                                          VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR};
+
+    const auto it = std::ranges::find_if(
+        candidates, [&capabilities](auto flag) { return (capabilities.supportedCompositeAlpha & flag) != 0; });
+
+    if (it == std::end(candidates))
+    {
+        throw std::runtime_error{"Surface supports no composite alpha mode"};
+    }
+
+    createInfo.compositeAlpha = *it;
+
     const VkResult result = vkCreateSwapchainKHR(device, &createInfo, nullptr, &swapchain);
     if (result != VK_SUCCESS)
     {
@@ -75,5 +92,37 @@ VulkanSwapchain::~VulkanSwapchain()
     if (swapchain != VK_NULL_HANDLE)
     {
         vkDestroySwapchainKHR(device, swapchain, nullptr);
+    }
+}
+
+const std::vector<VkImage>& VulkanSwapchain::images()
+{
+    if (!swapchainImages.empty())
+        return swapchainImages;
+    std::uint32_t count{};
+    while (true)
+    {
+        VkResult result = vkGetSwapchainImagesKHR(device, swapchain, &count, nullptr);
+
+        if (result != VK_SUCCESS || count == 0)
+        {
+            throw std::runtime_error("Failed to get swapchain images");
+        }
+
+        swapchainImages.resize(count);
+
+        result = vkGetSwapchainImagesKHR(device, swapchain, &count, swapchainImages.data());
+
+        if (result == VK_INCOMPLETE)
+        {
+            continue;
+        }
+
+        if (result != VK_SUCCESS)
+        {
+            throw std::runtime_error("Failed to get swapchain images");
+        }
+        swapchainImages.resize(count);
+        return swapchainImages;
     }
 }
