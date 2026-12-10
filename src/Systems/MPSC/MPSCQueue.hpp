@@ -37,7 +37,7 @@ class MPSCQueue
     {
         for (std::size_t i = 0; i < C; ++i)
         {
-            m_queue[i].sequence.store(i, std::memory_order_relaxed);
+            m_queue[i].m_sequence.store(i, std::memory_order_relaxed);
         }
     }
 
@@ -47,8 +47,8 @@ class MPSCQueue
         while (true)
         {
             auto& slot = m_queue[pos % C];
-            if (slot.sequence.load(std::memory_order_relaxed) == pos + 1)
-                slot.storage.destroy();
+            if (slot.m_sequence.load(std::memory_order_relaxed) == pos + 1)
+                slot.m_storage.destroy();
             else
                 return;
             ++pos;
@@ -81,8 +81,8 @@ class MPSCQueue
   private:
     struct SequenceSlot
     {
-        std::atomic<std::size_t> sequence;
-        Slot<T> storage;
+        std::atomic<std::size_t> m_sequence;
+        Slot<T> m_storage;
     };
 
     alignas(kCacheLineSize) std::atomic<std::size_t> m_enqueuePos{0};
@@ -100,13 +100,13 @@ bool MPSCQueue<T, C>::try_emplace(Args&&... args) noexcept
     {
         auto& slot = m_queue[pos % C];
 
-        const auto sequence = slot.sequence.load(std::memory_order_acquire);
+        const auto sequence = slot.m_sequence.load(std::memory_order_acquire);
         if (sequence == pos)
         {
             if (m_enqueuePos.compare_exchange_weak(pos, pos + 1, std::memory_order_relaxed))
             {
-                slot.storage.construct(std::forward<Args>(args)...);
-                slot.sequence.store(pos + 1, std::memory_order_release);
+                slot.m_storage.construct(std::forward<Args>(args)...);
+                slot.m_sequence.store(pos + 1, std::memory_order_release);
                 return true;
             }
         }
@@ -142,15 +142,15 @@ bool MPSCQueue<T, C>::try_pop(T& item) noexcept
     const auto pos = m_dequeuePos;
     auto& slot = m_queue[pos % C];
 
-    const auto sequence = slot.sequence.load(std::memory_order_acquire);
+    const auto sequence = slot.m_sequence.load(std::memory_order_acquire);
 
     if (sequence != pos + 1)
     {
         return false;
     }
-    item = std::move(slot.storage.get());
-    slot.storage.destroy();
-    slot.sequence.store(pos + C, std::memory_order_release);
+    item = std::move(slot.m_storage.get());
+    slot.m_storage.destroy();
+    slot.m_sequence.store(pos + C, std::memory_order_release);
     ++m_dequeuePos;
     return true;
 }
@@ -164,13 +164,13 @@ bool MPSCQueue<T, C>::try_consume(F&& consumer) noexcept
     auto pos = m_dequeuePos;
 
     auto& slot = m_queue[pos % C];
-    const auto seq = slot.sequence.load(std::memory_order_acquire);
+    const auto seq = slot.m_sequence.load(std::memory_order_acquire);
 
     if (seq == pos + 1)
     {
-        std::invoke(std::forward<F>(consumer), slot.storage.get());
-        slot.storage.destroy();
-        slot.sequence.store(pos + C, std::memory_order_release);
+        std::invoke(std::forward<F>(consumer), slot.m_storage.get());
+        slot.m_storage.destroy();
+        slot.m_sequence.store(pos + C, std::memory_order_release);
         m_dequeuePos = pos + 1;
         return true;
     }

@@ -7,9 +7,9 @@ Window::Window(int width, int height, const std::string& title)
 {
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-    window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
+    m_window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
 
-    if (!window)
+    if (!m_window)
     {
         throw std::runtime_error{"Failed to initialize Window " + title};
     }
@@ -17,23 +17,23 @@ Window::Window(int width, int height, const std::string& title)
 
 Window::~Window()
 {
-    glfwDestroyWindow(window);
+    glfwDestroyWindow(m_window);
 }
 
 bool Window::shouldClose() const noexcept
 {
-    return glfwWindowShouldClose(window) != 0;
+    return glfwWindowShouldClose(m_window) != 0;
 }
 
 GLFWwindow* Window::nativeHandle() const noexcept
 {
-    return window;
+    return m_window;
 }
 
 std::pair<int, int> Window::framebufferSize() const
 {
     int width{};
     int height{};
-    glfwGetFramebufferSize(window, &width, &height);
+    glfwGetFramebufferSize(m_window, &width, &height);
     return {width, height};
 }

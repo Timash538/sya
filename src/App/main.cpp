@@ -47,23 +47,30 @@ int main()
 
             const auto selection = selectPhysicalDevice(vulkan.nativeHandle(), surface.nativeHandle());
 
-            const auto swapchainSettings = chooseSwapchainSettings(selection.device, surface.nativeHandle());
-            LOGI("Surface minimum image count", swapchainSettings.capabilities.minImageCount);
-            LOGI("Surface maximum image count", swapchainSettings.capabilities.maxImageCount);
+            const auto swapchainSettings = chooseSwapchainSettings(selection.m_device, surface.nativeHandle());
+            LOGI("Surface minimum image count", swapchainSettings.m_capabilities.minImageCount);
+            LOGI("Surface maximum image count", swapchainSettings.m_capabilities.maxImageCount);
             LOGI("Surface current extent",
-                 swapchainSettings.capabilities.currentExtent.width,
+                 swapchainSettings.m_capabilities.currentExtent.width,
                  "x",
-                 swapchainSettings.capabilities.currentExtent.height);
-            LOGI("Selected BGRA sRGB surface format", static_cast<int>(swapchainSettings.surfaceFormat.format));
-            LOGI("Selected FIFO present mode", static_cast<int>(swapchainSettings.presentMode));
+                 swapchainSettings.m_capabilities.currentExtent.height);
+            LOGI("Selected BGRA sRGB surface format", static_cast<int>(swapchainSettings.m_surfaceFormat.format));
+            LOGI("Selected FIFO present mode", static_cast<int>(swapchainSettings.m_presentMode));
 
-            VulkanDevice device{selection.device, selection.queueFamilyIndex};
+            VulkanDevice device{selection.m_device, selection.m_queueFamilyIndex};
             VulkanSwapchain swapchain{device.nativeHandle(), surface.nativeHandle(), swapchainSettings, window};
 
             const std::vector<VkImageView>& views(swapchain.views());
             LOGI("Created swapchain views: ", views.size());
 
-            VulkanCommandPool pool{device.nativeHandle(), selection.queueFamilyIndex, static_cast<std::uint32_t>(swapchain.images().size())};
+            VulkanCommandPool pool{device.nativeHandle(), selection.m_queueFamilyIndex, static_cast<std::uint32_t>(swapchain.images().size())};
+
+            const std::vector<VkCommandBuffer>& buffers{pool.getCommandBuffers()};
+
+            for (const auto& buffer : buffers)
+            {
+                VkRenderingAttachmentInfo attachmentInfo;
+            }
             while (!window.shouldClose())
             {
                 glfwWaitEvents();

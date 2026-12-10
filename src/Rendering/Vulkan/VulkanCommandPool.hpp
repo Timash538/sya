@@ -21,9 +21,9 @@ public:
 private:
     void allocateCommandBuffers(std::uint32_t count);
 
-    VkCommandPool commandPool{VK_NULL_HANDLE};
-    std::vector<VkCommandBuffer> commandBuffers{};
-    VkDevice device;
+    VkCommandPool m_commandPool{VK_NULL_HANDLE};
+    std::vector<VkCommandBuffer> m_commandBuffers{};
+    VkDevice m_device;
 };
 
 } // namespace sya

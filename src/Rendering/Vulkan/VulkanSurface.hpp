@@ -18,8 +18,8 @@ public:
     VkSurfaceKHR nativeHandle() const noexcept;
 
 private:
-    VkInstance instance;
-    VkSurfaceKHR surface{VK_NULL_HANDLE};
+    VkInstance m_instance;
+    VkSurfaceKHR m_surface{VK_NULL_HANDLE};
 };
 
 } // namespace sya

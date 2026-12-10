@@ -27,9 +27,9 @@ void LogFormatter::format(const LogRecord& record, LogBuffer& buffer) noexcept
     using namespace std::chrono;
 
     // Время UTC
-    const auto midnight = floor<days>(record.timestamp);
+    const auto midnight = floor<days>(record.m_timestamp);
 
-    const auto elapsed = floor<milliseconds>(record.timestamp - midnight);
+    const auto elapsed = floor<milliseconds>(record.m_timestamp - midnight);
 
     const hh_mm_ss time{elapsed};
 
@@ -52,22 +52,22 @@ void LogFormatter::format(const LogRecord& record, LogBuffer& buffer) noexcept
     buffer.append(" UTC] ");
 
     // Класс / функция
-    const auto source = SourceInfo::parse(record.location);
+    const auto source = SourceInfo::parse(record.m_location);
 
-    if (!source.scope.empty())
+    if (!source.m_scope.empty())
     {
         buffer.append("[");
-        buffer.append(source.scope);
+        buffer.append(source.m_scope);
         buffer.append("] ");
     }
 
     buffer.append("[");
-    buffer.append(source.method);
+    buffer.append(source.m_method);
     buffer.append("] ");
 
     // Уровень
     buffer.append("[");
-    buffer.append(toString(record.level));
+    buffer.append(toString(record.m_level));
     buffer.append("] ");
 
     // Сообщение

@@ -21,7 +21,7 @@ public:
     std::pair<int, int> framebufferSize() const;
 
 private:
-    GLFWwindow* window{nullptr};
+    GLFWwindow* m_window{nullptr};
 };
 
 } // namespace sya

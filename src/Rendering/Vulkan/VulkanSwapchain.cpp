@@ -12,9 +12,9 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
                                  VkSurfaceKHR surface,
                                  const SwapchainSettings& settings,
                                  const Window& window)
-    : device(logicalDevice)
+    : m_device(logicalDevice)
 {
-    const auto& capabilities = settings.capabilities;
+    const auto& capabilities = settings.m_capabilities;
     constexpr auto variableExtent = std::numeric_limits<std::uint32_t>::max();
 
     VkExtent2D extent{};
@@ -53,15 +53,15 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
     createInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
     createInfo.surface = surface;
     createInfo.minImageCount = imageCount;
-    createInfo.imageFormat = settings.surfaceFormat.format;
-    createInfo.imageColorSpace = settings.surfaceFormat.colorSpace;
+    createInfo.imageFormat = settings.m_surfaceFormat.format;
+    createInfo.imageColorSpace = settings.m_surfaceFormat.colorSpace;
     createInfo.imageExtent = extent;
     createInfo.imageArrayLayers = 1;
     createInfo.imageUsage = requiredUsage;
     createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     createInfo.preTransform = capabilities.currentTransform;
     createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-    createInfo.presentMode = settings.presentMode;
+    createInfo.presentMode = settings.m_presentMode;
     createInfo.clipped = VK_TRUE;
     createInfo.oldSwapchain = VK_NULL_HANDLE;
 
@@ -80,25 +80,25 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
 
     createInfo.compositeAlpha = *it;
 
-    const VkResult result = vkCreateSwapchainKHR(device, &createInfo, nullptr, &swapchain);
+    const VkResult result = vkCreateSwapchainKHR(m_device, &createInfo, nullptr, &m_swapchain);
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error{"Failed to create Vulkan swapchain"};
     }
     try
     {
-        createViews(settings.surfaceFormat.format);
+        createViews(settings.m_surfaceFormat.format);
     }
     catch (...)
     {
-        for (const auto view : swapchainViews)
+        for (const auto view : m_swapchainViews)
         {
-            vkDestroyImageView(device, view, nullptr);
+            vkDestroyImageView(m_device, view, nullptr);
         }
-        swapchainViews.clear();
+        m_swapchainViews.clear();
 
-        vkDestroySwapchainKHR(device, swapchain, nullptr);
-        swapchain = VK_NULL_HANDLE;
+        vkDestroySwapchainKHR(m_device, m_swapchain, nullptr);
+        m_swapchain = VK_NULL_HANDLE;
 
         throw;
     }
@@ -106,33 +106,33 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
 
 VulkanSwapchain::~VulkanSwapchain()
 {
-    if (swapchain != VK_NULL_HANDLE)
+    if (m_swapchain != VK_NULL_HANDLE)
     {
-        for (auto& view : swapchainViews)
+        for (auto& view : m_swapchainViews)
         {
-            vkDestroyImageView(device, view, nullptr);
+            vkDestroyImageView(m_device, view, nullptr);
         }
-        vkDestroySwapchainKHR(device, swapchain, nullptr);
+        vkDestroySwapchainKHR(m_device, m_swapchain, nullptr);
     }
 }
 
 const std::vector<VkImage>& VulkanSwapchain::images()
 {
-    if (!swapchainImages.empty())
-        return swapchainImages;
+    if (!m_swapchainImages.empty())
+        return m_swapchainImages;
     std::uint32_t count{};
     while (true)
     {
-        VkResult result = vkGetSwapchainImagesKHR(device, swapchain, &count, nullptr);
+        VkResult result = vkGetSwapchainImagesKHR(m_device, m_swapchain, &count, nullptr);
 
         if (result != VK_SUCCESS || count == 0)
         {
             throw std::runtime_error("Failed to get swapchain images");
         }
 
-        swapchainImages.resize(count);
+        m_swapchainImages.resize(count);
 
-        result = vkGetSwapchainImagesKHR(device, swapchain, &count, swapchainImages.data());
+        result = vkGetSwapchainImagesKHR(m_device, m_swapchain, &count, m_swapchainImages.data());
 
         if (result == VK_INCOMPLETE)
         {
@@ -143,19 +143,19 @@ const std::vector<VkImage>& VulkanSwapchain::images()
         {
             throw std::runtime_error("Failed to get swapchain images");
         }
-        swapchainImages.resize(count);
-        return swapchainImages;
+        m_swapchainImages.resize(count);
+        return m_swapchainImages;
     }
 }
 
 void VulkanSwapchain::createViews(VkFormat format)
 {
-    if (!swapchainViews.empty())
+    if (!m_swapchainViews.empty())
         return;
-    if (swapchainImages.empty())
+    if (m_swapchainImages.empty())
         images();
-    swapchainViews.reserve(swapchainImages.size());
-    for (const auto& image : swapchainImages)
+    m_swapchainViews.reserve(m_swapchainImages.size());
+    for (const auto& image : m_swapchainImages)
     {
         VkImageViewCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -169,17 +169,22 @@ void VulkanSwapchain::createViews(VkFormat format)
         createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         VkImageView view{};
 
-        const VkResult result = vkCreateImageView(device, &createInfo, nullptr, &view);
+        const VkResult result = vkCreateImageView(m_device, &createInfo, nullptr, &view);
         if (result != VK_SUCCESS)
         {
             throw std::runtime_error{"Failed to create swapchain image view"};
         }
 
-        swapchainViews.push_back(view);
+        m_swapchainViews.push_back(view);
     }
 }
 
 const std::vector<VkImageView>& VulkanSwapchain::views() const noexcept
 {
-    return swapchainViews;
+    return m_swapchainViews;
+}
+
+VkExtent2D sya::VulkanSwapchain::getExtent()
+{
+    return VkExtent2D();
 }

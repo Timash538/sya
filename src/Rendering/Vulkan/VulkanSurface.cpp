@@ -3,9 +3,9 @@
 
 using namespace sya;
 
-VulkanSurface::VulkanSurface(VkInstance _instance, GLFWwindow* window) : instance(_instance)
+VulkanSurface::VulkanSurface(VkInstance _instance, GLFWwindow* window) : m_instance(_instance)
 {
-    const VkResult result = glfwCreateWindowSurface(instance, window, nullptr, &surface);
+    const VkResult result = glfwCreateWindowSurface(m_instance, window, nullptr, &m_surface);
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error{"Failed to create Vulkan surface"};
@@ -14,10 +14,10 @@ VulkanSurface::VulkanSurface(VkInstance _instance, GLFWwindow* window) : instanc
 
 VulkanSurface::~VulkanSurface()
 {
-    vkDestroySurfaceKHR(instance, surface, nullptr);
+    vkDestroySurfaceKHR(m_instance, m_surface, nullptr);
 }
 
 VkSurfaceKHR VulkanSurface::nativeHandle() const noexcept
 {
-    return surface;
+    return m_surface;
 }

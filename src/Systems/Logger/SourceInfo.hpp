@@ -8,8 +8,8 @@ namespace sya::logging
 
 struct SourceInfo
 {
-    std::string_view scope;
-    std::string_view method;
+    std::string_view m_scope;
+    std::string_view m_method;
 
     static SourceInfo parse(std::source_location location) noexcept;
 };

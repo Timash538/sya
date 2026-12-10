@@ -12,7 +12,7 @@ using namespace sya::logging;
 TEST(LogFormatterTest, FormatsMessageWithEmptySourceLocation)
 {
     LogRecord record{LogLevel::Info, std::source_location(), "Hello"};
-    record.timestamp = std::chrono::system_clock::time_point{};
+    record.m_timestamp = std::chrono::system_clock::time_point{};
     char arr[512];
     LogBuffer buffer{arr};
     LogFormatter::format(record, buffer);
@@ -27,7 +27,7 @@ struct aStruct
     void aFunc(LogBuffer& buffer)
     {
         LogRecord record{LogLevel::Info, std::source_location::current(), "Hello"};
-        record.timestamp = std::chrono::system_clock::time_point{};
+        record.m_timestamp = std::chrono::system_clock::time_point{};
         LogFormatter::format(record, buffer);
     }
 };
@@ -47,7 +47,7 @@ TEST(LogFormatterTest, FormatsMessageWithNonZeroTimestamp)
 {
     using namespace std::chrono;
     LogRecord record{LogLevel::Info, std::source_location(), "Hello"};
-    record.timestamp = system_clock::time_point{hours{12} + minutes{34} + seconds{56} + milliseconds{789}};
+    record.m_timestamp = system_clock::time_point{hours{12} + minutes{34} + seconds{56} + milliseconds{789}};
     char arr[512];
     LogBuffer buffer{arr};
     LogFormatter::format(record, buffer);
@@ -58,7 +58,7 @@ TEST(LogFormatterTest, FormatsMessageWithNonZeroTimestamp)
 TEST(LogFormatterTest, TruncatesWhenStorageIsTooSmall)
 {
     LogRecord record{LogLevel::Info, std::source_location(), ""};
-    record.timestamp = std::chrono::system_clock::time_point{};
+    record.m_timestamp = std::chrono::system_clock::time_point{};
     char arr[5];
     LogBuffer buffer{arr};
     LogFormatter::format(record, buffer);

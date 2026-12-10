@@ -8,8 +8,8 @@ namespace sya
 
 struct PhysicalDeviceSelection
 {
-    VkPhysicalDevice device;
-    std::uint32_t queueFamilyIndex;
+    VkPhysicalDevice m_device;
+    std::uint32_t m_queueFamilyIndex;
 };
 
 [[nodiscard]] PhysicalDeviceSelection selectPhysicalDevice(VkInstance instance, VkSurfaceKHR surface);

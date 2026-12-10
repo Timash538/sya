@@ -43,27 +43,27 @@ VulkanDevice::VulkanDevice(VkPhysicalDevice _device, std::uint32_t _queueFamilyI
 
     deviceInfo.pNext = &enabledFeatures;
 
-    VkResult result = vkCreateDevice(_device, &deviceInfo, nullptr, &device);
+    VkResult result = vkCreateDevice(_device, &deviceInfo, nullptr, &m_device);
 
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error("Failed to create Vulkan device");
     }
 
-    vkGetDeviceQueue(device, _queueFamilyIndex, 0, &queue);
+    vkGetDeviceQueue(m_device, _queueFamilyIndex, 0, &m_queue);
 }
 
 VulkanDevice::~VulkanDevice()
 {
-    vkDestroyDevice(device, nullptr);
+    vkDestroyDevice(m_device, nullptr);
 }
 
 VkDevice VulkanDevice::nativeHandle() const noexcept
 {
-    return device;
+    return m_device;
 }
 
 VkQueue VulkanDevice::getQueue() const noexcept
 {
-    return queue;
+    return m_queue;
 }

@@ -14,17 +14,17 @@ TEST(LogRecordTest, NormalMessage)
 {
     LogRecord msg(LogLevel::Info, std::source_location::current(), "Hello");
 
-    EXPECT_EQ(msg.messageSize, 5);
+    EXPECT_EQ(msg.m_messageSize, 5);
     EXPECT_EQ(msg.text(), "Hello");
     EXPECT_FALSE(msg.truncated);
-    EXPECT_EQ(msg.level, LogLevel::Info);
+    EXPECT_EQ(msg.m_level, LogLevel::Info);
 }
 
 TEST(LogRecordTest, EmptyMessage)
 {
     LogRecord msg(LogLevel::Info, std::source_location::current(), "");
 
-    EXPECT_EQ(msg.messageSize, 0);
+    EXPECT_EQ(msg.m_messageSize, 0);
     EXPECT_TRUE(msg.text().empty());
     EXPECT_FALSE(msg.truncated);
 }
@@ -35,7 +35,7 @@ TEST(LogRecordTest, TruncatesLongMessage)
 
     LogRecord msg(LogLevel::Info, std::source_location::current(), text);
 
-    EXPECT_EQ(msg.messageSize, LogRecord::MessageCapacity);
+    EXPECT_EQ(msg.m_messageSize, LogRecord::MessageCapacity);
     EXPECT_EQ(msg.text(), std::string_view(text.data(), 512));
     EXPECT_TRUE(msg.truncated);
 }
@@ -46,7 +46,7 @@ TEST(LogRecordTest, ExactCapacity)
 
     LogRecord msg(LogLevel::Info, std::source_location::current(), text);
 
-    EXPECT_EQ(msg.messageSize, 512);
+    EXPECT_EQ(msg.m_messageSize, 512);
     EXPECT_EQ(msg.text(), text);
     EXPECT_FALSE(msg.truncated);
 }
@@ -75,7 +75,7 @@ TEST(LogRecordTest, TruncatesArguments)
 
     LogRecord msg(LogLevel::Warning, std::source_location::current(), "Payload", text);
 
-    EXPECT_EQ(msg.messageSize, 512);
+    EXPECT_EQ(msg.m_messageSize, 512);
     EXPECT_TRUE(msg.truncated);
     EXPECT_TRUE(msg.text().starts_with("Payload | "));
 }
@@ -86,16 +86,16 @@ TEST(LogRecordTest, StoresSourceLocation)
 
     LogRecord msg(LogLevel::Info, location, "Test");
 
-    EXPECT_EQ(msg.location.line(), location.line());
-    EXPECT_STREQ(msg.location.file_name(), location.file_name());
-    EXPECT_STREQ(msg.location.function_name(), location.function_name());
+    EXPECT_EQ(msg.m_location.line(), location.line());
+    EXPECT_STREQ(msg.m_location.file_name(), location.file_name());
+    EXPECT_STREQ(msg.m_location.function_name(), location.function_name());
 }
 
 TEST(LogRecordTest, PreservesLogLevel)
 {
     LogRecord msg(LogLevel::Critical, std::source_location::current(), "Fatal error");
 
-    EXPECT_EQ(msg.level, LogLevel::Critical);
+    EXPECT_EQ(msg.m_level, LogLevel::Critical);
 }
 
 TEST(LogRecordTest, MessageBufferNotNullTerminatedRequired)

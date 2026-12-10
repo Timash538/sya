@@ -19,7 +19,7 @@ public:
     VkQueue getQueue() const noexcept;
 
 private:
-    VkDevice device{VK_NULL_HANDLE};
-    VkQueue queue{VK_NULL_HANDLE};
+    VkDevice m_device{VK_NULL_HANDLE};
+    VkQueue m_queue{VK_NULL_HANDLE};
 };
 } // namespace sya

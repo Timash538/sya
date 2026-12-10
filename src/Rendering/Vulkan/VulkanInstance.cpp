@@ -122,7 +122,7 @@ VulkanInstance::VulkanInstance(std::span<const char* const> extensions)
     createInfo.pNext = &debugInfo;
 #endif
 
-    const VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
+    const VkResult result = vkCreateInstance(&createInfo, nullptr, &m_instance);
 
     if (result != VK_SUCCESS)
     {
@@ -131,22 +131,22 @@ VulkanInstance::VulkanInstance(std::span<const char* const> extensions)
 
 #ifndef NDEBUG
     const auto createDebugMessenger = reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(
-        vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT"));
+        vkGetInstanceProcAddr(m_instance, "vkCreateDebugUtilsMessengerEXT"));
 
-    destroyDebugMessenger = reinterpret_cast<PFN_vkDestroyDebugUtilsMessengerEXT>(
-        vkGetInstanceProcAddr(instance, "vkDestroyDebugUtilsMessengerEXT"));
+    m_destroyDebugMessenger = reinterpret_cast<PFN_vkDestroyDebugUtilsMessengerEXT>(
+        vkGetInstanceProcAddr(m_instance, "vkDestroyDebugUtilsMessengerEXT"));
 
-    if (!createDebugMessenger || !destroyDebugMessenger)
+    if (!createDebugMessenger || !m_destroyDebugMessenger)
     {
-        vkDestroyInstance(instance, nullptr);
+        vkDestroyInstance(m_instance, nullptr);
         throw std::runtime_error{"Vulkan debug messenger functions are unavailable"};
     }
 
-    const VkResult messengerResult = createDebugMessenger(instance, &debugInfo, nullptr, &debugMessenger);
+    const VkResult messengerResult = createDebugMessenger(m_instance, &debugInfo, nullptr, &m_debugMessenger);
 
     if (messengerResult != VK_SUCCESS)
     {
-        vkDestroyInstance(instance, nullptr);
+        vkDestroyInstance(m_instance, nullptr);
         throw std::runtime_error{"Failed to create Vulkan debug messenger"};
     }
 
@@ -157,16 +157,16 @@ VulkanInstance::~VulkanInstance()
 {
 
 #ifndef NDEBUG
-    if (debugMessenger != VK_NULL_HANDLE)
+    if (m_debugMessenger != VK_NULL_HANDLE)
     {
-        destroyDebugMessenger(instance, debugMessenger, nullptr);
+        m_destroyDebugMessenger(m_instance, m_debugMessenger, nullptr);
     }
 #endif
 
-    vkDestroyInstance(instance, nullptr);
+    vkDestroyInstance(m_instance, nullptr);
 }
 
 VkInstance VulkanInstance::nativeHandle() const noexcept
 {
-    return instance;
+    return m_instance;
 }

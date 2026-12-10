@@ -20,14 +20,16 @@ public:
 
     const std::vector<VkImage>& images();
     const std::vector<VkImageView>& views() const noexcept;
+    VkExtent2D getExtent();
 
 private:
     void createViews(VkFormat);
 
-    VkSwapchainKHR swapchain{VK_NULL_HANDLE};
-    VkDevice device{VK_NULL_HANDLE};
-    std::vector<VkImage> swapchainImages;
-    std::vector<VkImageView> swapchainViews;
+    VkSwapchainKHR m_swapchain{VK_NULL_HANDLE};
+    VkDevice m_device{VK_NULL_HANDLE};
+    std::vector<VkImage> m_swapchainImages;
+    std::vector<VkImageView> m_swapchainViews;
+    VkExtent2D m_extent{};
 };
 
 } // namespace sya

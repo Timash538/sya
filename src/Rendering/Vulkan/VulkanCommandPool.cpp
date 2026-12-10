@@ -6,12 +6,12 @@
 using namespace sya;
 
 VulkanCommandPool::VulkanCommandPool(VkDevice _device, std::uint32_t queueFamilyIndex, std::uint32_t count)
-    : device(_device)
+    : m_device(_device)
 {
     VkCommandPoolCreateInfo cpInfo{};
     cpInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
     cpInfo.queueFamilyIndex = queueFamilyIndex;
-    VkResult result = vkCreateCommandPool(device, &cpInfo, nullptr, &commandPool);
+    VkResult result = vkCreateCommandPool(m_device, &cpInfo, nullptr, &m_commandPool);
 
     if (result != VK_SUCCESS)
     {
@@ -23,17 +23,17 @@ VulkanCommandPool::VulkanCommandPool(VkDevice _device, std::uint32_t queueFamily
     }
     catch (...)
     {
-        vkDestroyCommandPool(device, commandPool, nullptr);
-        commandBuffers.clear();
+        vkDestroyCommandPool(m_device, m_commandPool, nullptr);
+        m_commandBuffers.clear();
         throw;
     }
 }
 
 VulkanCommandPool::~VulkanCommandPool()
 {
-    if (commandPool != VK_NULL_HANDLE)
+    if (m_commandPool != VK_NULL_HANDLE)
     {
-        vkDestroyCommandPool(device, commandPool, nullptr);
+        vkDestroyCommandPool(m_device, m_commandPool, nullptr);
     }
 }
 
@@ -43,19 +43,19 @@ void VulkanCommandPool::allocateCommandBuffers(std::uint32_t count)
     {
         throw std::invalid_argument{"Command buffer count must be nonzero"};
     }
-    if (!commandBuffers.empty())
+    if (!m_commandBuffers.empty())
     {
         throw std::logic_error{"Command buffers have already been allocated"};
     }
     VkCommandBufferAllocateInfo bufferInfo{};
     bufferInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    bufferInfo.commandPool = commandPool;
+    bufferInfo.commandPool = m_commandPool;
     bufferInfo.commandBufferCount = count;
     bufferInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
 
-    commandBuffers.resize(count);
+    m_commandBuffers.resize(count);
 
-    VkResult result = vkAllocateCommandBuffers(device, &bufferInfo, commandBuffers.data());
+    VkResult result = vkAllocateCommandBuffers(m_device, &bufferInfo, m_commandBuffers.data());
 
     if (result != VK_SUCCESS)
     {
@@ -65,5 +65,5 @@ void VulkanCommandPool::allocateCommandBuffers(std::uint32_t count)
 
 const std::vector<VkCommandBuffer>& sya::VulkanCommandPool::getCommandBuffers() const noexcept
 {
-    return commandBuffers;
+    return m_commandBuffers;
 }

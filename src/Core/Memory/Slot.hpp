@@ -16,7 +16,7 @@ class Slot
 
   private:
     T* ptr();
-    alignas(T) std::byte object[sizeof(T)];
+    alignas(T) std::byte m_object[sizeof(T)];
 };
 
 template <typename T>
@@ -29,7 +29,7 @@ void Slot<T>::construct(Args&&... args)
 template <typename T>
 T* Slot<T>::ptr()
 {
-    return reinterpret_cast<T*>(object);
+    return reinterpret_cast<T*>(m_object);
 }
 
 template <typename T>
