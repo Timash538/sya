@@ -23,6 +23,28 @@ VulkanDevice::VulkanDevice(VkPhysicalDevice _device, std::uint32_t _queueFamilyI
     deviceInfo.enabledExtensionCount = 1;
     deviceInfo.ppEnabledExtensionNames = requiredExtensions;
 
+    VkPhysicalDeviceVulkan13Features vulkan13Features{};
+    vulkan13Features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+
+    VkPhysicalDeviceFeatures2 features{};
+    features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    features.pNext = &vulkan13Features;
+
+    
+
+    vkGetPhysicalDeviceFeatures2(_device, &features);
+
+    if (vulkan13Features.dynamicRendering != VK_TRUE)
+    {
+        throw std::runtime_error{"Physical device does not support dynamic rendering"};
+    }
+
+    VkPhysicalDeviceVulkan13Features enabledFeatures{};
+    enabledFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+    enabledFeatures.dynamicRendering = VK_TRUE;
+
+    deviceInfo.pNext = &enabledFeatures;
+
     VkResult result = vkCreateDevice(_device, &deviceInfo, nullptr, &device);
 
     if (result != VK_SUCCESS)

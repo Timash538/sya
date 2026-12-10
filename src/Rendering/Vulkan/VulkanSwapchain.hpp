@@ -19,11 +19,15 @@ public:
     VulkanSwapchain& operator=(const VulkanSwapchain&) = delete;
 
     const std::vector<VkImage>& images();
+    const std::vector<VkImageView>& views() const noexcept;
 
 private:
+    void createViews(VkFormat);
+
     VkSwapchainKHR swapchain{VK_NULL_HANDLE};
     VkDevice device{VK_NULL_HANDLE};
     std::vector<VkImage> swapchainImages;
+    std::vector<VkImageView> swapchainViews;
 };
 
 } // namespace sya

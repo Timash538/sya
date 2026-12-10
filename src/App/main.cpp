@@ -2,16 +2,16 @@
 #include <GlfwRuntime.hpp>
 #include <LogMacros.hpp>
 #include <PhysicalDeviceSelection.hpp>
-#include <VulkanInstance.hpp>
-#include <VulkanSurface.hpp>
 #include <SurfaceQueries.hpp>
 #include <SwapchainSettings.hpp>
+#include <VulkanDevice.hpp>
+#include <VulkanInstance.hpp>
+#include <VulkanSurface.hpp>
+#include <VulkanSwapchain.hpp>
 #include <Window.hpp>
 #include <cstdint>
 #include <span>
 #include <vector>
-#include <VulkanDevice.hpp>
-#include <VulkanSwapchain.hpp>
 
 using namespace sya;
 
@@ -49,7 +49,9 @@ int main()
             const auto swapchainSettings = chooseSwapchainSettings(selection.device, surface.nativeHandle());
             LOGI("Surface minimum image count", swapchainSettings.capabilities.minImageCount);
             LOGI("Surface maximum image count", swapchainSettings.capabilities.maxImageCount);
-            LOGI("Surface current extent", swapchainSettings.capabilities.currentExtent.width, "x",
+            LOGI("Surface current extent",
+                 swapchainSettings.capabilities.currentExtent.width,
+                 "x",
                  swapchainSettings.capabilities.currentExtent.height);
             LOGI("Selected BGRA sRGB surface format", static_cast<int>(swapchainSettings.surfaceFormat.format));
             LOGI("Selected FIFO present mode", static_cast<int>(swapchainSettings.presentMode));
@@ -57,6 +59,8 @@ int main()
             VulkanDevice device{selection.device, selection.queueFamilyIndex};
             VulkanSwapchain swapchain{device.nativeHandle(), surface.nativeHandle(), swapchainSettings, window};
 
+            const std::vector<VkImageView>& views(swapchain.views());
+            LOGI("Created swapchain views: ", views.size());
             while (!window.shouldClose())
             {
                 glfwWaitEvents();
