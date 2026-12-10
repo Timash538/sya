@@ -30,8 +30,6 @@ VulkanDevice::VulkanDevice(VkPhysicalDevice _device, std::uint32_t _queueFamilyI
     features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
     features.pNext = &vulkan13Features;
 
-    
-
     vkGetPhysicalDeviceFeatures2(_device, &features);
 
     if (vulkan13Features.dynamicRendering != VK_TRUE)

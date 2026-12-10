@@ -8,6 +8,7 @@
 #include <VulkanInstance.hpp>
 #include <VulkanSurface.hpp>
 #include <VulkanSwapchain.hpp>
+#include <VulkanCommandPool.hpp>
 #include <Window.hpp>
 #include <cstdint>
 #include <span>
@@ -61,6 +62,8 @@ int main()
 
             const std::vector<VkImageView>& views(swapchain.views());
             LOGI("Created swapchain views: ", views.size());
+
+            VulkanCommandPool pool{device.nativeHandle(), selection.queueFamilyIndex, static_cast<std::uint32_t>(swapchain.images().size())};
             while (!window.shouldClose())
             {
                 glfwWaitEvents();

@@ -5,7 +5,8 @@ add_library(sya_vulkan STATIC
     VulkanInstance.cpp
     VulkanSurface.cpp 
     VulkanDevice.cpp 
-    VulkanSwapchain.cpp)
+    VulkanSwapchain.cpp
+    VulkanCommandPool.cpp)
 
 target_include_directories(sya_vulkan
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
@@ -16,11 +17,8 @@ target_link_libraries(sya_vulkan
         Vulkan::Vulkan 
         glfw
         sya_glfw
-
     PRIVATE
         sya_logger
-
 )
-
 
 target_compile_definitions(sya_vulkan PUBLIC GLFW_INCLUDE_NONE)
