@@ -16,7 +16,7 @@ TEST(LogRecordTest, NormalMessage)
 
     EXPECT_EQ(msg.m_messageSize, 5);
     EXPECT_EQ(msg.text(), "Hello");
-    EXPECT_FALSE(msg.truncated);
+    EXPECT_FALSE(msg.m_truncated);
     EXPECT_EQ(msg.m_level, LogLevel::Info);
 }
 
@@ -26,7 +26,7 @@ TEST(LogRecordTest, EmptyMessage)
 
     EXPECT_EQ(msg.m_messageSize, 0);
     EXPECT_TRUE(msg.text().empty());
-    EXPECT_FALSE(msg.truncated);
+    EXPECT_FALSE(msg.m_truncated);
 }
 
 TEST(LogRecordTest, TruncatesLongMessage)
@@ -37,7 +37,7 @@ TEST(LogRecordTest, TruncatesLongMessage)
 
     EXPECT_EQ(msg.m_messageSize, LogRecord::MessageCapacity);
     EXPECT_EQ(msg.text(), std::string_view(text.data(), 512));
-    EXPECT_TRUE(msg.truncated);
+    EXPECT_TRUE(msg.m_truncated);
 }
 
 TEST(LogRecordTest, ExactCapacity)
@@ -48,7 +48,7 @@ TEST(LogRecordTest, ExactCapacity)
 
     EXPECT_EQ(msg.m_messageSize, 512);
     EXPECT_EQ(msg.text(), text);
-    EXPECT_FALSE(msg.truncated);
+    EXPECT_FALSE(msg.m_truncated);
 }
 
 TEST(LogRecordTest, FormatsMultipleArguments)
@@ -56,7 +56,7 @@ TEST(LogRecordTest, FormatsMultipleArguments)
     LogRecord msg(LogLevel::Debug, std::source_location::current(), "Entity spawned", 42, true, 3.5f);
 
     EXPECT_EQ(msg.text(), "Entity spawned | 42 | true | 3.5");
-    EXPECT_FALSE(msg.truncated);
+    EXPECT_FALSE(msg.m_truncated);
 }
 
 TEST(LogRecordTest, FormatsContainers)
@@ -66,7 +66,7 @@ TEST(LogRecordTest, FormatsContainers)
     LogRecord msg(LogLevel::Info, std::source_location::current(), "Values", values);
 
     EXPECT_EQ(msg.text(), "Values | [1, 2, 3]");
-    EXPECT_FALSE(msg.truncated);
+    EXPECT_FALSE(msg.m_truncated);
 }
 
 TEST(LogRecordTest, TruncatesArguments)
@@ -76,7 +76,7 @@ TEST(LogRecordTest, TruncatesArguments)
     LogRecord msg(LogLevel::Warning, std::source_location::current(), "Payload", text);
 
     EXPECT_EQ(msg.m_messageSize, 512);
-    EXPECT_TRUE(msg.truncated);
+    EXPECT_TRUE(msg.m_truncated);
     EXPECT_TRUE(msg.text().starts_with("Payload | "));
 }
 
