@@ -17,10 +17,9 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
     const auto& capabilities = settings.m_capabilities;
     constexpr auto variableExtent = std::numeric_limits<std::uint32_t>::max();
 
-    VkExtent2D extent{};
     if (capabilities.currentExtent.width != variableExtent)
     {
-        extent = capabilities.currentExtent;
+        m_extent = capabilities.currentExtent;
     }
     else
     {
@@ -30,9 +29,9 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
             throw std::runtime_error{"Cannot create a swapchain for a minimized window"};
         }
 
-        extent.width = std::clamp(
+        m_extent.width = std::clamp(
             static_cast<std::uint32_t>(width), capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
-        extent.height = std::clamp(
+        m_extent.height = std::clamp(
             static_cast<std::uint32_t>(height), capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
     }
 
@@ -55,7 +54,7 @@ VulkanSwapchain::VulkanSwapchain(VkDevice logicalDevice,
     createInfo.minImageCount = imageCount;
     createInfo.imageFormat = settings.m_surfaceFormat.format;
     createInfo.imageColorSpace = settings.m_surfaceFormat.colorSpace;
-    createInfo.imageExtent = extent;
+    createInfo.imageExtent = m_extent;
     createInfo.imageArrayLayers = 1;
     createInfo.imageUsage = requiredUsage;
     createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -186,5 +185,5 @@ const std::vector<VkImageView>& VulkanSwapchain::views() const noexcept
 
 VkExtent2D sya::VulkanSwapchain::getExtent()
 {
-    return VkExtent2D();
+    return m_extent;
 }

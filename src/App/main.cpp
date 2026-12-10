@@ -60,17 +60,46 @@ int main()
             VulkanDevice device{selection.m_device, selection.m_queueFamilyIndex};
             VulkanSwapchain swapchain{device.nativeHandle(), surface.nativeHandle(), swapchainSettings, window};
 
-            const std::vector<VkImageView>& views(swapchain.views());
-            LOGI("Created swapchain views: ", views.size());
+            const std::vector<VkImageView>& swapchainViews(swapchain.views());
+            LOGI("Created swapchain views: ", swapchainViews.size());
 
             VulkanCommandPool pool{device.nativeHandle(), selection.m_queueFamilyIndex, static_cast<std::uint32_t>(swapchain.images().size())};
 
             const std::vector<VkCommandBuffer>& buffers{pool.getCommandBuffers()};
+            const std::vector<VkImageView>& views{swapchain.views()};
 
-            for (const auto& buffer : buffers)
+            for (std::size_t i = 0; i < buffers.size(); ++i)
             {
-                VkRenderingAttachmentInfo attachmentInfo;
+                VkCommandBufferBeginInfo cbbInfo{};
+                cbbInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+                VkResult result = vkBeginCommandBuffer(buffers[i], &cbbInfo);
+                if (result != VK_SUCCESS)
+                {
+                    throw std::runtime_error("Failed to vkBeginCommandBuffer");
+                }
+                VkRenderingAttachmentInfo raInfo{};
+                raInfo.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+                raInfo.imageView = views[i];
+                raInfo.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+                raInfo.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+                raInfo.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+                raInfo.clearValue.color = {0.0f, 1.0f, 1.0f, 1.0f};
+
+                VkRenderingInfo rInfo{};
+                rInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+                rInfo.renderArea.extent = swapchain.getExtent();
+                rInfo.layerCount = 1;
+                rInfo.colorAttachmentCount = 1;
+                rInfo.pColorAttachments = &raInfo;
+                vkCmdBeginRendering(buffers[i], &rInfo);
+                vkCmdEndRendering(buffers[i]);
+                result = vkEndCommandBuffer(buffers[i]);
+                if (result != VK_SUCCESS)
+                {
+                    throw std::runtime_error("Failed to vkEndCommandBuffer");
+                }
             }
+            swapchain.images();
             while (!window.shouldClose())
             {
                 glfwWaitEvents();
